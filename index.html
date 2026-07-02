@@ -28,10 +28,15 @@
         .copy-btn:hover { background: #219a52; }
         .copy-btn.copied { background: #95a5a6; }
         .table-wrapper { overflow-x: auto; padding: 5px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
-        th { background: #f8f9fa; font-weight: 600; color: #2c3e50; width: 65%; }
-        td { background: white; width: 35%; text-align: center; font-weight: 500; }
+/* Updated table styles for 3 columns */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+th { background: #f8f9fa; font-weight: 600; color: #2c3e50; }
+th:nth-child(1) { width: 8%; text-align: center; }   /* Number column */
+th:nth-child(2) { width: 62%; }                       /* Topic column */
+th:nth-child(3) { width: 30%; text-align: center; }   /* Mark column */
+td:nth-child(1) { font-weight: bold; text-align: center; background: #f8f9fa; }
+td:nth-child(3) { text-align: center; font-weight: 500; }
         .error { padding: 20px; text-align: center; color: #e74c3c; display: none; background: #fdedec; margin: 15px; border-radius: 8px; }
         .error.active { display: block; }
         .logout { padding: 15px 25px; text-align: center; border-top: 1px solid #eee; }
@@ -79,7 +84,16 @@
                     <button class="copy-btn" onclick="copyTable('assignmentTable', this)">Copy</button>
                 </div>
                 <div class="table-wrapper">
-                    <table id="assignmentTable"><thead><tr><th>Item</th><th>Mark</th></tr></thead><tbody id="assignmentBody"></tbody></table>
+<table id="assignmentTable">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Topic</th>
+            <th>Mark</th>
+        </tr>
+    </thead>
+    <tbody id="assignmentBody"></tbody>
+</table>
                 </div>
             </div>
             
@@ -90,8 +104,16 @@
                     <button class="copy-btn" onclick="copyTable('seminarTable', this)">Copy</button>
                 </div>
                 <div class="table-wrapper">
-                    <table id="seminarTable"><thead><tr><th>Item</th><th>Mark</th></tr></thead><tbody id="seminarBody"></tbody></table>
-                </div>
+<table id="seminarTable">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Topic</th>
+            <th>Mark</th>
+        </tr>
+    </thead>
+    <tbody id="seminarBody"></tbody>
+</table>                </div>
             </div>
             
             <!-- Media -->
@@ -101,8 +123,16 @@
                     <button class="copy-btn" onclick="copyTable('mediaTable', this)">Copy</button>
                 </div>
                 <div class="table-wrapper">
-                    <table id="mediaTable"><thead><tr><th>Item</th><th>Mark</th></tr></thead><tbody id="mediaBody"></tbody></table>
-                </div>
+<table id="mediaTable">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Topic</th>
+            <th>Mark</th>
+        </tr>
+    </thead>
+    <tbody id="mediaBody"></tbody>
+</table>                </div>
             </div>
             
             <!-- Clinical -->
@@ -112,8 +142,16 @@
                     <button class="copy-btn" onclick="copyTable('clinicalTable', this)">Copy</button>
                 </div>
                 <div class="table-wrapper">
-                    <table id="clinicalTable"><thead><tr><th>Item</th><th>Mark</th></tr></thead><tbody id="clinicalBody"></tbody></table>
-                </div>
+<table id="clinicalTable">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Topic</th>
+            <th>Mark</th>
+        </tr>
+    </thead>
+    <tbody id="clinicalBody"></tbody>
+</table>                </div>
             </div>
             
             <!-- Case Study -->
@@ -123,8 +161,16 @@
                     <button class="copy-btn" onclick="copyTable('caseStudyTable', this)">Copy</button>
                 </div>
                 <div class="table-wrapper">
-                    <table id="caseStudyTable"><thead><tr><th>Item</th><th>Mark</th></tr></thead><tbody id="caseStudyBody"></tbody></table>
-                </div>
+<table id="caseStudyTable">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Topic</th>
+            <th>Mark</th>
+        </tr>
+    </thead>
+    <tbody id="caseStudyBody"></tbody>
+</table>                </div>
             </div>
             
             <!-- PBL -->
@@ -134,8 +180,16 @@
                     <button class="copy-btn" onclick="copyTable('pblTable', this)">Copy</button>
                 </div>
                 <div class="table-wrapper">
-                    <table id="pblTable"><thead><tr><th>Item</th><th>Mark</th></tr></thead><tbody id="pblBody"></tbody></table>
-                </div>
+<table id="pblTable">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Topic</th>
+            <th>Mark</th>
+        </tr>
+    </thead>
+    <tbody id="pblBody"></tbody>
+</table>                </div>
             </div>
             
             <!-- Presentation -->
@@ -152,193 +206,246 @@
         </div>
     </div>
 
-    <script>
-        let students = [];
+<script>
+    let students = [];
 
-        // Load JSON data from marks.json
-        fetch('marks.json')
-            .then(res => res.json())
-            .then(data => { students = data; })
-            .catch(err => console.error('Error loading marks.json:', err));
+    // Load JSON data from marks.json (with cache busting)
+    fetch('marks.json?v=' + new Date().getTime())
+        .then(res => res.json())
+        .then(data => { students = data; })
+        .catch(err => console.error('Error loading marks.json:', err));
 
+    // ===== TOPIC NAMES FOR EACH SECTION =====
+    const TOPICS = {
+        assignment: [
+            'Pleural Diseases',
+            'Acquired Heart Diseases', 
+            'Common GIT Disorders (Part 2)',
+            'Neurocutaneous Disorders',
+            'Chronic Hemolytic Anemia'
+        ],
+        seminar: [
+            'Nephrotic Syndrome',
+            'Diabetes Mellitus',
+            'CNS Anomalies',
+            'Lymphoma',
+            'Leukemia',
+            'Acute Hemolytic Anemia'
+        ],
+        media: [
+            'Chest Examination',
+            'Respiratory Distress',
+            'How to Read ECG',
+            'CPR',
+            'Diarrhea Approach',
+            'Insulin Therapy',
+            'Neurological Exam',
+            'Pediatric Radiology',
+            'Pediatric Lab',
+            'Hemostasis'
+        ],
+        clinical: [
+            'Clinical Case 1',
+            'Clinical Case 2',
+            'Clinical Case 3',
+            'Hepatomegaly & Ascites',
+            'Cardiac Examination 1',
+            'Cardiac Examination 2',
+            'Life Support',
+            'Assessment of Dehydration',
+            'Nephrotic Syndrome',
+            'Nephritis',
+            'Clinical Case 4',
+            'Clinical Case 5',
+            'Lymph Node Examination',
+            'Bleeding',
+            'Acute Hemolytic Anemia',
+            'Iron Deficiency Anemia',
+            'Chronic Hemolytic Anemia',
+            'Clinical Case 6'
+        ],
+        case_study: [
+            'Wheezy Chest',
+            'Hematemesis',
+            'Dyspnea (Cardiac)',
+            'Comatosed Child',
+            'Hematuria (APSGN)',
+            'Short Stature',
+            'Pallor'
+        ],
+        pbl: [
+            'Cyanosis in Pediatrics (A)',
+            'Cyanosis in Pediatrics (B)',
+            'Acute Flaccid Paralysis',
+            'Lymphadenopathy (A)',
+            'Lymphadenopathy (B)'
+        ]
+    };
 
-            const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxUdIm2o22g_avzJdDzGU2Y6MfCi1saDs1LnUrtKn68-eeTjqTkOrGJjCv0EBJ5IGYawg/exec';
+    // ===== ANALYTICS =====
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxUdIm2o22g_avzJdDzGU2Y6MfCi1saDs1LnUrtKn68-eeTjqTkOrGJjCv0EBJ5IGYawg/exec';
 
-const Analytics = {
-    // Cache IP to avoid repeated fetches
-    clientIP: null,
-    
-    // Get client IP from external service
-    getClientIP: async function() {
-        if (this.clientIP) return this.clientIP;
+    const Analytics = {
+        clientIP: null,
         
-        try {
-            // Try ipapi.co first (free, no API key needed)
-            const response = await fetch('https://ipapi.co/json/');
-            const data = await response.json();
-            this.clientIP = data.ip || 'Unknown';
-        } catch (err) {
-            // Fallback to ipify.org
+        getClientIP: async function() {
+            if (this.clientIP) return this.clientIP;
             try {
-                const response = await fetch('https://api.ipify.org?format=json');
+                const response = await fetch('https://ipapi.co/json/');
                 const data = await response.json();
                 this.clientIP = data.ip || 'Unknown';
-            } catch (err2) {
-                this.clientIP = 'Unknown';
+            } catch (err) {
+                try {
+                    const response = await fetch('https://api.ipify.org?format=json');
+                    const data = await response.json();
+                    this.clientIP = data.ip || 'Unknown';
+                } catch (err2) {
+                    this.clientIP = 'Unknown';
+                }
             }
-        }
-        return this.clientIP;
-    },
-    
-    // Track a search (with IP)
-    trackSearch: async function(studentId, studentName) {
-        const ip = await this.getClientIP();
+            return this.clientIP;
+        },
         
-        // Track locally (localStorage) - always works
-        this._trackLocal(studentId, studentName, ip);
+        trackSearch: async function(studentId, studentName) {
+            const ip = await this.getClientIP();
+            this._trackLocal(studentId, studentName, ip);
+            if (typeof GOOGLE_SCRIPT_URL !== 'undefined' && GOOGLE_SCRIPT_URL) {
+                this._trackRemote(studentId, studentName, ip);
+            }
+        },
         
-        // Track remotely (Google Sheets) - if URL is set
-        if (typeof GOOGLE_SCRIPT_URL !== 'undefined' && GOOGLE_SCRIPT_URL) {
-            this._trackRemote(studentId, studentName, ip);
-        }
-    },
-    
-    // Local tracking (localStorage)
-    _trackLocal: function(studentId, studentName, ip) {
-        let searches = JSON.parse(localStorage.getItem('pediatric_searches') || '{}');
+        _trackLocal: function(studentId, studentName, ip) {
+            let searches = JSON.parse(localStorage.getItem('pediatric_searches') || '{}');
+            if (!searches[studentId]) {
+                searches[studentId] = { 
+                    id: studentId, 
+                    name: studentName, 
+                    ip: ip,
+                    count: 0, 
+                    first: new Date().toISOString() 
+                };
+            }
+            searches[studentId].count++;
+            searches[studentId].last = new Date().toISOString();
+            searches[studentId].ip = ip;
+            localStorage.setItem('pediatric_searches', JSON.stringify(searches));
+        },
         
-        if (!searches[studentId]) {
-            searches[studentId] = { 
-                id: studentId, 
-                name: studentName, 
-                ip: ip,
-                count: 0, 
-                first: new Date().toISOString() 
-            };
-        }
-        searches[studentId].count++;
-        searches[studentId].last = new Date().toISOString();
-        searches[studentId].ip = ip; // Update IP if changed
+        _trackRemote: function(studentId, studentName, ip) {
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    studentId: studentId,
+                    studentName: studentName,
+                    ip: ip,
+                    timestamp: new Date().toISOString()
+                })
+            }).catch;
+        },
         
-        localStorage.setItem('pediatric_searches', JSON.stringify(searches));
-    },
-    
-    // Remote tracking (Google Sheets)
-    _trackRemote: function(studentId, studentName, ip) {
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors', // Required for Google Apps Script
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                studentId: studentId,
-                studentName: studentName,
-                ip: ip,
-                timestamp: new Date().toISOString()
-            })
-        }).catch(err => console.log('Analytics remote error:', err));
-    },
-    
-    // Get local analytics data
-    getLocalAnalytics: function() {
-        return JSON.parse(localStorage.getItem('pediatric_searches') || '{}');
-    },
-    
-    // Export local analytics to CSV
-    exportLocalCSV: function() {
-        let searches = this.getLocalAnalytics();
-        let csv = 'Student ID,Student Name,IP Address,Search Count,First Search,Last Search\n';
+        getLocalAnalytics: function() {
+            return JSON.parse(localStorage.getItem('pediatric_searches') || '{}');
+        },
         
-        Object.values(searches).forEach(s => {
-            csv += `${s.id},"${s.name}",${s.ip},${s.count},${s.first},${s.last}\n`;
-        });
-        
-        let blob = new Blob([csv], { type: 'text/csv' });
-        let url = window.URL.createObjectURL(blob);
-        let a = document.createElement('a');
-        a.href = url;
-        a.download = `search-analytics-${new Date().toISOString().split('T')[0]}.csv`;
-        a.click();
-    },
-    
-    // Clear local analytics
-    clearLocalAnalytics: function() {
-        localStorage.removeItem('pediatric_searches');
-        alert('✅ Analytics cleared!');
-    }
-};
-
-
-async function login() {
-    const inputId = document.getElementById('idInput').value.trim();
-    const errorDiv = document.getElementById('error');
-    const student = students.find(s => s.id === inputId);
-    
-    if (student) {
-        // ✅ Track this search (with IP)
-        await Analytics.trackSearch(inputId, student.name);
-        
-        errorDiv.classList.remove('active');
-        document.getElementById('loginSection').style.display = 'none';
-        document.getElementById('studentHeader').classList.add('active');
-        document.getElementById('resultsContent').classList.add('active');
-        document.getElementById('logoutSection').style.display = 'block';
-        
-        document.getElementById('studentName').textContent = student.name;
-        document.getElementById('studentIdDisplay').textContent = `ID: ${student.id}`;
-        
-        populateTable('assignmentBody', student.assignment, 'Assignment');
-        populateTable('seminarBody', student.seminar, 'Seminar');
-        populateTable('mediaBody', student.media, 'Media');
-        populateTable('clinicalBody', student.clinical, 'Clinical');
-        populateTable('caseStudyBody', student.case_study, 'Case Study');
-        populateTable('pblBody', student.pbl, 'PBL');
-        
-        document.getElementById('presentationBody').innerHTML = `<tr><td>Presentation</td><td>${student.presentation}</td></tr>`;
-        
-    } else {
-        errorDiv.classList.add('active');
-        document.getElementById('idInput').focus();
-    }
-}
-
-
-        function populateTable(tbodyId, marksArray, prefix) {
-            let html = '';
-            marksArray.forEach((mark, index) => {
-                html += `<tr><td>${prefix} ${index + 1}</td><td>${mark}</td></tr>`;
+        exportLocalCSV: function() {
+            let searches = this.getLocalAnalytics();
+            let csv = 'Student ID,Student Name,IP Address,Search Count,First Search,Last Search\n';
+            Object.values(searches).forEach(s => {
+                csv += `${s.id},"${s.name}",${s.ip},${s.count},${s.first},${s.last}\n`;
             });
-            document.getElementById(tbodyId).innerHTML = html;
-        }
+            let blob = new Blob([csv], { type: 'text/csv' });
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.href = url;
+            a.download = `search-analytics-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        },
         
-        function copyTable(tableId, btn) {
-            const table = document.getElementById(tableId);
-            const range = document.createRange();
-            range.selectNode(table);
-            window.getSelection().removeAllRanges();
-            window.getSelection().addRange(range);
-            document.execCommand('copy');
-            window.getSelection().removeAllRanges();
+        clearLocalAnalytics: function() {
+            localStorage.removeItem('pediatric_searches');
+            alert('✅ Analytics cleared!');
+        }
+    };
+
+    // ===== LOGIN FUNCTION =====
+    async function login() {
+        const inputId = document.getElementById('idInput').value.trim();
+        const errorDiv = document.getElementById('error');
+        const student = students.find(s => s.id === inputId);
+        
+        if (student) {
+            await Analytics.trackSearch(inputId, student.name);
             
-            btn.textContent = '✓ Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.textContent = 'Copy';
-                btn.classList.remove('copied');
-            }, 1500);
-        }
-        
-        function logout() {
-            document.getElementById('loginSection').style.display = 'block';
-            document.getElementById('studentHeader').classList.remove('active');
-            document.getElementById('resultsContent').classList.remove('active');
-            document.getElementById('logoutSection').style.display = 'none';
-            document.getElementById('idInput').value = '';
+            errorDiv.classList.remove('active');
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('studentHeader').classList.add('active');
+            document.getElementById('resultsContent').classList.add('active');
+            document.getElementById('logoutSection').style.display = 'block';
+            
+            document.getElementById('studentName').textContent = student.name;
+            document.getElementById('studentIdDisplay').textContent = `ID: ${student.id}`;
+            
+            // Populate tables with TOPIC NAMES
+            populateTable('assignmentBody', student.assignment, TOPICS.assignment);
+            populateTable('seminarBody', student.seminar, TOPICS.seminar);
+            populateTable('mediaBody', student.media, TOPICS.media);
+            populateTable('clinicalBody', student.clinical, TOPICS.clinical);
+            populateTable('caseStudyBody', student.case_study, TOPICS.case_study);
+            populateTable('pblBody', student.pbl, TOPICS.pbl);
+            
+            document.getElementById('presentationBody').innerHTML = `<tr><td>Presentation</td><td>${student.presentation}</td></tr>`;
+            
+        } else {
+            errorDiv.classList.add('active');
             document.getElementById('idInput').focus();
         }
+    }
+
+    // ===== POPULATE TABLE WITH TOPIC NAMES =====
+function populateTable(tbodyId, marksArray, topicNames) {
+    let html = '';
+    marksArray.forEach((mark, index) => {
+        const topic = topicNames[index] || `Item ${index + 1}`;
+        const number = index + 1;
+        html += `<tr><td style="font-weight:bold; width:40px; text-align:center;">${number}</td><td>${topic}</td><td>${mark}</td></tr>`;
+    });
+    document.getElementById(tbodyId).innerHTML = html;
+}
+    
+    // ===== COPY FUNCTION =====
+    function copyTable(tableId, btn) {
+        const table = document.getElementById(tableId);
+        const range = document.createRange();
+        range.selectNode(table);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand('copy');
+        window.getSelection().removeAllRanges();
         
-        document.getElementById('idInput').addEventListener('keypress', function(e) {
-            if(e.key === 'Enter') login();
-        });
-    </script>
+        btn.textContent = '✓ Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+        }, 1500);
+    }
+    
+    // ===== LOGOUT FUNCTION =====
+    function logout() {
+        document.getElementById('loginSection').style.display = 'block';
+        document.getElementById('studentHeader').classList.remove('active');
+        document.getElementById('resultsContent').classList.remove('active');
+        document.getElementById('logoutSection').style.display = 'none';
+        document.getElementById('idInput').value = '';
+        document.getElementById('idInput').focus();
+    }
+    
+    // ===== EVENT LISTENERS =====
+    document.getElementById('idInput').addEventListener('keypress', function(e) {
+        if(e.key === 'Enter') login();
+    });
+</script>
 </body>
 </html>
